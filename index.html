@@ -1321,6 +1321,13 @@
   .prenup{background:#fff;}
   .video-frame{max-width:800px; margin:0 auto; border-radius:6px; overflow:hidden; box-shadow:0 24px 50px rgba(74,16,36,.14);}
   .video-frame iframe{display:block; width:100%; aspect-ratio:16/9; border:0;}
+  /* The poster is letterboxed rather than cropped: a prenup film is framed
+     deliberately and cutting into it to fill a box would spoil the shot. */
+  .video-frame video{display:block; width:100%; aspect-ratio:16/9; background:#000; object-fit:contain;}
+  .video-credit{
+    text-align:center; margin-top:16px; font-size:12px; letter-spacing:2.5px;
+    text-transform:uppercase; opacity:.6;
+  }
   .video-placeholder{
     position:relative; aspect-ratio:16/9;
     background:
@@ -2090,13 +2097,17 @@
     <div class="eyebrow">Watch</div>
     <h2 class="section-title">Our Prenup Film</h2>
     <div class="divider"></div>
-    <p class="section-sub">We're still filming our story. Check back<br>closer to the big day for the full video.</p>
+    <p class="section-sub">Two and a half minutes of us,<br>filmed by SERA Films.</p>
     <div class="video-frame" id="videoFrame">
-      <div class="video-placeholder">
-        <div class="play-btn">&#9658;</div>
-        <p>Video coming soon</p>
-      </div>
+      <video id="prenupVideo" controls preload="none" playsinline
+             poster="images/prenup-poster.jpg"
+             title="JC &amp; MJ prenup film by SERA Films">
+        <source src="video/prenup.mp4" type="video/mp4">
+        Your browser cannot play this video.
+        <a href="video/prenup.mp4">Download the film instead</a>.
+      </video>
     </div>
+    <p class="video-credit">A film by SERA Films</p>
   </div>
 </section>
 
@@ -2845,6 +2856,9 @@
     // Paste a normal YouTube or Vimeo share/watch link once your prenup
     // video is finished — it's auto-converted to an embeddable URL.
     // Leave blank to show the "coming soon" placeholder.
+    /* The film is served from this site (video/prenup.mp4). Setting a
+       YouTube or Vimeo link below instead swaps the player for that embed,
+       which is the better option if bandwidth ever becomes a problem. */
     prenupVideoUrl: '',
 
     // Background track. Starts when the envelope is opened (browsers block
@@ -4448,8 +4462,42 @@
 
   /* ---------- Prenup video embed ---------- */
   (function(){
-    if(!CONFIG.prenupVideoUrl) return;
     var frame = document.getElementById('videoFrame');
+
+    /* Nobody wants the background track playing underneath the film's own
+       score. Pause it on play and bring it back afterwards -- but only if it
+       was actually playing, so a guest who deliberately muted the site does
+       not get music started for them by watching a video. */
+    var vid = document.getElementById('prenupVideo');
+    if(vid){
+      var resumeMusic = false;
+      vid.addEventListener('play', function(){
+        var audio = document.getElementById('bgMusic');
+        if(audio && !audio.paused){
+          audio.pause();
+          resumeMusic = true;
+          var btn = document.getElementById('musicToggle');
+          if(btn) btn.classList.remove('playing');
+          document.body.classList.remove('music-on');
+        }
+      });
+      ['pause','ended'].forEach(function(ev){
+        vid.addEventListener(ev, function(){
+          if(!resumeMusic) return;
+          resumeMusic = false;
+          var audio = document.getElementById('bgMusic');
+          if(!audio) return;
+          audio.play().then(function(){
+            var btn = document.getElementById('musicToggle');
+            if(btn) btn.classList.add('playing');
+            document.body.classList.add('music-on');
+          }).catch(function(){});
+        });
+      });
+    }
+
+    // A streaming link, if one is ever set, replaces the self-hosted player.
+    if(!CONFIG.prenupVideoUrl) return;
     var embedUrl = toEmbedUrl(CONFIG.prenupVideoUrl);
     if(!embedUrl) return;
     frame.innerHTML = '<iframe src="' + embedUrl + '" title="Prenup video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
