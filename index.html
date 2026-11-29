@@ -285,6 +285,7 @@
     border:1px solid rgba(217,179,174,.5); border-radius:20px; padding:5px 14px; margin-bottom:16px;
   }
   .venue-block h3{font-size:23px; margin-bottom:12px; letter-spacing:.3px; line-height:1.3;}
+  .venue-alt{display:block; font-size:.66em; opacity:.72; font-style:italic; letter-spacing:.2px; margin-top:3px;}
   .venue-time{font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:300; font-size:28px; margin-bottom:10px; color:var(--blush);}
   .venue-meta{font-size:13.5px; opacity:.85;}
 
@@ -2319,7 +2320,7 @@
           </svg>
         </div>
         <span class="venue-tag">Reception</span>
-        <h3>Lower Beach Club</h3>
+        <h3>Lower Beach Club <span class="venue-alt">(Il Jardineto)</span></h3>
         <div class="venue-time">5:00 PM</div>
         <p class="venue-meta">Cocktails, dinner &amp; dancing by the shore</p>
         <div class="directions" data-venue="reception">
@@ -2821,13 +2822,13 @@
         name: 'Our Lady of Guadalupe Chapel',
         lat: 14.1042,   // approximate — Club Punta Fuego, Nasugbu
         lng: 120.6178,
-        query: 'Our Lady of Guadalupe Chapel, Club Punta Fuego, Nasugbu, Batangas'
+        mapUrl: 'https://maps.app.goo.gl/7ZKutXbsxZBRgtrb9'
       },
       reception: {
-        name: 'Lower Beach Club',
+        name: 'Lower Beach Club (Il Jardineto)',
         lat: 14.1042,   // approximate — Club Punta Fuego, Nasugbu
         lng: 120.6178,
-        query: 'Club Punta Fuego Reception, Nasugbu, Batangas'
+        mapUrl: 'https://maps.app.goo.gl/Xd84yUZ6jRCuLo517'
       }
     },
     // Assumed average driving speed (km/h) used ONLY for the quick on-page
@@ -3776,10 +3777,14 @@
     var result = box.querySelector('.dir-result');
     if(!venue || !btn) return;
 
-    // Always route by place name. Coordinates are approximate and only feed
-    // the distance estimate below.
-    var mapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' +
-      encodeURIComponent(venue.query) + '&travelmode=driving';
+    /* These are JC and MJ's own Google Maps links, saved from the pins they
+       checked themselves. This used to build a dir/?destination=<place name>
+       URL and leave Google to guess which place was meant -- it got the
+       reception wrong. A share link cannot be guessed wrong: it names one
+       specific place. The cost is that it opens the place rather than a
+       started route, so a guest taps Directions once in Maps. Landing on the
+       right venue is worth a tap. */
+    var mapsUrl = venue.mapUrl;
     var mapsUrlByName = mapsUrl;
 
     btn.addEventListener('click', function(){
@@ -3797,7 +3802,8 @@
         result.innerHTML =
           '<span class="eta">~ ' + mins + ' min drive &middot; ' + dist.toFixed(1) + ' km away</span>' +
           '<span class="dir-note">Estimated in a straight line. Actual travel time depends on traffic and route.</span><br>' +
-          '<a href="' + mapsUrl + '" target="_blank" rel="noopener">Open turn-by-turn directions in Google Maps &rarr;</a>';
+          '<a href="' + mapsUrl + '" target="_blank" rel="noopener">Open ' + venue.name + ' in Google Maps &rarr;</a>';
+        wireMapLink();
         btn.remove();
       }, function(){
         showMapsOnly();
@@ -3808,7 +3814,27 @@
       result.innerHTML =
         '<span class="dir-note">Enable location for an instant estimate, or get full directions below.</span><br>' +
         '<a href="' + mapsUrlByName + '" target="_blank" rel="noopener">Open ' + venue.name + ' in Google Maps &rarr;</a>';
+      wireMapLink();
       btn.remove();
+    }
+
+    /* A plain target="_blank" is silently swallowed wherever the page runs
+       inside a sandboxed frame with no allow-popups. The guest taps and
+       nothing at all happens, which reads as a broken link. So open it
+       ourselves: ask for a new tab, and if we are handed null -- what a
+       blocked popup returns -- navigate this tab instead. Something always
+       happens. */
+    function wireMapLink(){
+      var a = result.querySelector('a');
+      if(!a) return;
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var w = null;
+        try { w = window.open(a.href, '_blank', 'noopener'); } catch(err){}
+        if(w) return;
+        try { window.top.location.href = a.href; }      // break out of the frame
+        catch(err){ window.location.href = a.href; }    // cross-origin top: stay put
+      });
     }
   });
 
