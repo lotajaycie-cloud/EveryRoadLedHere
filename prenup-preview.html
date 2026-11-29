@@ -1965,4 +1965,22 @@
     </div>
     <p class="video-credit">A film by SERA Films</p>
   </div>
-</section></body></html>
+</section>
+<pre id="probe" style="font:12px/1.5 monospace;background:#111;color:#0f0;padding:14px;max-width:860px;margin:18px auto;white-space:pre-wrap"></pre>
+<script>
+var v=document.getElementById('prenupVideo'), out=document.getElementById('probe'), log=[];
+function say(m){ log.push(m); out.textContent=log.join('\n'); }
+say('codec support: H.264 baseline/main/high -> ' +
+    (v.canPlayType('video/mp4; codecs="avc1.64001f, mp4a.40.2"')||'NO'));
+v.muted=true; v.preload='auto';
+['loadstart','loadedmetadata','canplay','playing','waiting','stalled','suspend','error'].forEach(function(ev){
+  v.addEventListener(ev, function(){
+    if(ev==='error'){ say('error      code='+(v.error&&v.error.code)); return; }
+    say(ev.padEnd(16)+' readyState='+v.readyState+' net='+v.networkState+
+        (ev==='loadedmetadata'?('  '+v.videoWidth+'x'+v.videoHeight+' '+v.duration.toFixed(1)+'s'):''));
+  });
+});
+v.addEventListener('canplay', function(){ v.play().then(function(){say('play() ok');}).catch(function(e){say('play() rejected: '+e.name);}); });
+var n=0; v.addEventListener('timeupdate', function(){ if(++n<4||n%15===0) say('t='+v.currentTime.toFixed(2)+'s'); });
+setTimeout(function(){ if(log.length<2) say('NOTHING FIRED in 6s'); }, 6000);
+</script></body></html>
