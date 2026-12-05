@@ -1,5 +1,5 @@
 // JM Wedding: offline cache for the program and song list. Generated; do not edit by hand.
-const CACHE = "jm-wedding-3706f20912";
+const CACHE = "jm-wedding-706deb54c9";
 const SCOPE = "/music";
 const CORE = ["/music", "/music/files/jm-song-list.pdf", "/music/files/jm-song-list.xlsx", "/music/files/jm-program.pdf", "/music/files/jm-program.docx", "/music/files/jm-mass.pdf", "/music/files/jm-mass.docx", "/music/files/jm-reception.pdf", "/music/files/jm-reception.docx", "/music/files/jm-seating.pdf", "/music/files/jm-seating.png", "/music/files/jm-seating.xlsx", "/music/files/jm-suppliers.pdf", "/music/files/jm-suppliers.xlsx", "/music/files/jm-suppliers.vcf", "/music/icons/apple-touch-icon.png", "/music/icons/icon-192.png", "/music/icons/icon-512.png", "/music/icons/icon-maskable-512.png", "/music/icons/favicon-32.png", "/music/manifest.webmanifest"];
 self.addEventListener("install", e => {
